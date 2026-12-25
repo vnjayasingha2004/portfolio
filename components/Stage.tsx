@@ -10,7 +10,7 @@ import { bindScroll, type ScrollEffects } from "@/lib/scrollEffects";
 let lenis: Lenis | null = null;
 export const getLenis = () => lenis;
 
-const sceneProjects = projects.map(({ device, images }) => ({ device, images: images.slice(0, 2) }));
+const sceneProjects = projects.map(({ device, film, images }) => ({ device, film, images: images.slice(0, 2) }));
 
 /** The sea behind every page. One loop drives smooth scrolling, the 3D world and the scroll-linked text. */
 export function Stage() {

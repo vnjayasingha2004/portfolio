@@ -23,19 +23,22 @@ export type Project = {
   images: ProjectImage[];
   /** "web" for wide screenshots, "phone" for a pair of tall ones */
   device: "web" | "phone";
+  /** A short, silent recording of the opening, played on the screen in the sea */
+  film?: string;
   links: ProjectLink[];
   /** Still being worked on: no results or public code yet */
   ongoing?: boolean;
 };
 
-/** The lighter copy of a screenshot, for small screens. */
-export const small = (src: string) => src.replace(".webp", "-m.webp");
+/** The lighter copy of a screenshot or film, for small screens. */
+export const small = (src: string) => src.replace(/\.(webp|mp4)$/, "-m.$1");
 
 /** In the order the boat reaches them, from morning to sunset. */
 export const projects: Project[] = [
   {
     slug: "medfind",
     device: "web",
+    film: "/film/medfind.mp4",
     ongoing: true,
     title: "MedFind",
     line: "Research in progress: can a stock warning know when not to trust itself?",
@@ -83,6 +86,101 @@ export const projects: Project[] = [
       { src: "/work/medfind-3.webp", w: 2560, h: 1440, alt: "MedFind medicines page, shown with test data" },
     ],
     links: [],
+  },
+  {
+    slug: "lakeside-restaurant",
+    device: "web",
+    film: "/film/lakeside.mp4",
+    title: "Lakeside",
+    line: "Walk into the restaurant before you book the table.",
+    type: "Restaurant ordering and reservations",
+    year: "2026",
+    role: "Interface, API and live updates, in a university group project",
+    summary:
+      "A website for Lakeside, a Sri Lankan restaurant concept by the lake in Colombo. Guests browse the menu, order takeaway or delivery, and choose their table inside a 3D dining room. Staff see bookings and orders change live.",
+    short:
+      "Ordering, delivery tracking and table booking for a Sri Lankan restaurant, with a 3D dining room you can walk into and live screens for the kitchen and riders.",
+    problem:
+      "A restaurant runs on many people seeing the same thing at once: the guest, the kitchen, the rider and the manager. A booking form and a menu page don't cover that.",
+    approach:
+      "Every order and booking is one live record. Socket.IO pushes each change to the kitchen, the rider and the guest's tracking page, and database transactions guard orders and bookings. For guests, booking a table means walking into the room and picking one.",
+    result:
+      "A complete ordering and reservations system, from the menu to the rider's map, checked by automated tests on every pull request.",
+    stack: [
+      { name: "React", group: "Frontend", note: "Guest and staff screens" },
+      { name: "TypeScript", group: "Language", note: "Client and server" },
+      { name: "three.js", group: "Frontend", note: "3D dining room" },
+      { name: "GSAP", group: "Frontend", note: "Motion" },
+      { name: "Node.js", group: "Backend", note: "API runtime" },
+      { name: "Express", group: "Backend", note: "HTTP API" },
+      { name: "Socket.IO", group: "Backend", note: "Live orders and bookings" },
+      { name: "MongoDB", group: "Database", note: "Orders, menu and tables" },
+      { name: "GitHub Actions", group: "Tooling", note: "Checks and releases" },
+    ],
+    highlights: [
+      "Takeaway and delivery ordering with live tracking",
+      "Table booking from a 3D dining room or a floor plan",
+      "Kitchen, bookings, rider and admin screens",
+      "Card payments through PayHere, with refunds",
+      "Email sign-in codes and role-based access",
+    ],
+    architecture: [
+      "The React client reaches everything through one Express API; Socket.IO carries the live updates.",
+      "MongoDB runs as a replica set so bookings and orders can use transactions.",
+      "Card details are typed on PayHere's own page and never reach the server. The kitchen only sees an online order once it is paid.",
+      "GitHub Actions lints, tests and builds the client and server on every pull request.",
+    ],
+    images: [
+      { src: "/work/lakeside-1.webp", w: 2560, h: 1440, alt: "Lakeside home page at dusk by the lake" },
+      { src: "/work/lakeside-2.webp", w: 2560, h: 1440, alt: "Lakeside booking page at the door of the 3D dining room" },
+      { src: "/work/lakeside-3.webp", w: 2560, h: 1440, alt: "Lakeside kitchen screen with sample orders" },
+    ],
+    links: [{ label: "View repository", href: "https://github.com/vnjayasingha2004/Restaurant--Ordering--System" }],
+  },
+  {
+    slug: "ride-energy-drink",
+    device: "web",
+    film: "/film/ride.mp4",
+    title: "RIDE",
+    line: "A concept site where every flavour changes the weather.",
+    type: "Concept website, not the official site",
+    year: "2026",
+    role: "Concept, design and build",
+    summary:
+      "A concept website for RIDE, the Sri Lankan energy drink. The logo fills up like a can being poured, then the page scrolls through four flavours, and each one floods the whole screen with its own colour. It is a personal project, not made for or connected to the brand.",
+    short:
+      "A concept website for the Sri Lankan energy drink. The logo pours itself full, then each flavour floods the screen with its own colour.",
+    problem:
+      "A drink has a few seconds to make someone want it. Four small product photos on a white page say what the flavours are, but not how any of them feels.",
+    approach:
+      "One can stays on screen and the world around it changes. Scrolling swaps the flavour, the background, the name and the fruit or ice floating by. The drops and ice cubes in the opening bend the headline behind them, the way real glass and water would.",
+    result:
+      "A finished single-page site with a flavour showcase, nutrition facts, everyday moments and questions. Phones get a simpler version that scrolls natively, and it respects reduced motion.",
+    stack: [
+      { name: "JavaScript", group: "Language", note: "Showcase, loader and refraction" },
+      { name: "HTML and CSS", group: "Frontend", note: "No framework, no build step" },
+      { name: "Lenis", group: "Frontend", note: "Smooth scrolling" },
+      { name: "Blender", group: "Tooling", note: "Water drops on the cans, ice and fruit" },
+      { name: "GitHub Actions", group: "Tooling", note: "Checks on every pull request" },
+    ],
+    highlights: [
+      "A loading screen where the logo fills with liquid",
+      "Four flavours that take over the whole page as you scroll",
+      "Ice and water drops that bend the headline behind them",
+      "Its own lighter version for phones",
+    ],
+    architecture: [
+      "One static page. The flavours live in a single list, and the showcase, thumbnails and product tiles are all built from it, so a new flavour is one new entry.",
+      "One animation loop drives the can, the floating objects, the refraction and the colour of the menu.",
+      "The ice, drops and fruit are 3D models rendered to images in Blender, so the page looks three-dimensional without loading a 3D engine.",
+      "The RIDE name, logo and can designs belong to their owners.",
+    ],
+    images: [
+      { src: "/work/ride-1.webp", w: 2560, h: 1440, alt: "RIDE concept home page: Get charged, stay charged, with a blue can and ice cubes" },
+      { src: "/work/ride-2.webp", w: 2560, h: 1440, alt: "Red Berry flavour filling the page with red, with raspberries and cherries around the can" },
+      { src: "/work/ride-3.webp", w: 2560, h: 1440, alt: "The four RIDE flavours side by side" },
+    ],
+    links: [{ label: "View repository", href: "https://github.com/vnjayasingha2004/ride-concept-website" }],
   },
   {
     slug: "sprintflow-ai",
@@ -135,6 +233,52 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "offline-hardware-pos",
+    device: "web",
+    title: "Hardware POS",
+    line: "A till that keeps selling when the internet is down.",
+    type: "Desktop product",
+    year: "2025",
+    role: "Desktop engineering, inventory workflow, offline-first architecture",
+    summary:
+      "An offline desktop POS system designed for a hardware business with billing, local inventory management, barcode checkout, and receipt printing.",
+    short:
+      "A desktop point of sale I built and sold to Sumith Hardware: barcode billing, stock, receipts and the cash drawer, all stored locally.",
+    problem:
+      "The business needed a practical system that could run locally, continue working offline, and support everyday checkout and stock management without complexity.",
+    approach:
+      "I designed it as an offline-first desktop app with local SQLite storage, barcode-based cart flow, inventory tracking, receipt printing, and safe Electron boundaries.",
+    result:
+      "A client-ready product that shows I can build software for real business constraints, not just public demo projects.",
+    stack: [
+      { name: "Electron", group: "Desktop", note: "Desktop shell" },
+      { name: "JavaScript", group: "Language", note: "Application logic" },
+      { name: "HTML", group: "Frontend", note: "Interface structure" },
+      { name: "CSS", group: "Frontend", note: "Desktop UI" },
+      { name: "SQLite", group: "Database", note: "Offline storage" },
+      { name: "Barcode Flow", group: "Desktop", note: "Checkout speed" },
+      { name: "Receipt Print", group: "Desktop", note: "Business output" },
+      { name: "IPC Bridge", group: "Security", note: "Safe desktop boundary" },
+    ],
+    highlights: [
+      "Offline-first billing and inventory tracking",
+      "Barcode workflow, cart totals, and local SQLite storage",
+      "Auto receipt printing and cash drawer support",
+      "Secure Electron preload.js and IPC bridge approach",
+    ],
+    architecture: [
+      "Local-first storage keeps the business operational without internet dependency.",
+      "Checkout is optimized around speed: scan, quantity, cart, receipt.",
+      "Electron IPC boundaries keep privileged actions away from the renderer layer.",
+      "The project is presented as a private client build rather than a public repository.",
+    ],
+    images: [
+      { src: "/work/pos-1.webp", w: 2560, h: 1352, alt: "POS checkout with a barcode field, cart and totals" },
+      { src: "/work/pos-2.webp", w: 2560, h: 1354, alt: "POS dashboard" },
+    ],
+    links: [],
+  },
+  {
     slug: "blindmatch-pas",
     device: "web",
     title: "BlindMatch PAS",
@@ -180,52 +324,6 @@ export const projects: Project[] = [
     links: [
       { label: "View repository", href: "https://github.com/vnjayasingha2004/BlindMatchPAS" },
     ],
-  },
-  {
-    slug: "offline-hardware-pos",
-    device: "web",
-    title: "Hardware POS",
-    line: "A till that keeps selling when the internet is down.",
-    type: "Desktop product",
-    year: "2025",
-    role: "Desktop engineering, inventory workflow, offline-first architecture",
-    summary:
-      "An offline desktop POS system designed for a hardware business with billing, local inventory management, barcode checkout, and receipt printing.",
-    short:
-      "A desktop point of sale I built and sold to Sumith Hardware: barcode billing, stock, receipts and the cash drawer, all stored locally.",
-    problem:
-      "The business needed a practical system that could run locally, continue working offline, and support everyday checkout and stock management without complexity.",
-    approach:
-      "I designed it as an offline-first desktop app with local SQLite storage, barcode-based cart flow, inventory tracking, receipt printing, and safe Electron boundaries.",
-    result:
-      "A client-ready product that shows I can build software for real business constraints, not just public demo projects.",
-    stack: [
-      { name: "Electron", group: "Desktop", note: "Desktop shell" },
-      { name: "JavaScript", group: "Language", note: "Application logic" },
-      { name: "HTML", group: "Frontend", note: "Interface structure" },
-      { name: "CSS", group: "Frontend", note: "Desktop UI" },
-      { name: "SQLite", group: "Database", note: "Offline storage" },
-      { name: "Barcode Flow", group: "Desktop", note: "Checkout speed" },
-      { name: "Receipt Print", group: "Desktop", note: "Business output" },
-      { name: "IPC Bridge", group: "Security", note: "Safe desktop boundary" },
-    ],
-    highlights: [
-      "Offline-first billing and inventory tracking",
-      "Barcode workflow, cart totals, and local SQLite storage",
-      "Auto receipt printing and cash drawer support",
-      "Secure Electron preload.js and IPC bridge approach",
-    ],
-    architecture: [
-      "Local-first storage keeps the business operational without internet dependency.",
-      "Checkout is optimized around speed: scan, quantity, cart, receipt.",
-      "Electron IPC boundaries keep privileged actions away from the renderer layer.",
-      "The project is presented as a private client build rather than a public repository.",
-    ],
-    images: [
-      { src: "/work/pos-1.webp", w: 2560, h: 1352, alt: "POS checkout with a barcode field, cart and totals" },
-      { src: "/work/pos-2.webp", w: 2560, h: 1354, alt: "POS dashboard" },
-    ],
-    links: [],
   },
   {
     slug: "lawpoint",
@@ -313,55 +411,6 @@ export const projects: Project[] = [
       { src: "/work/safesound-2.webp", w: 1280, h: 2856, alt: "SafeSound dashboard" },
     ],
     links: [{ label: "View repository", href: "https://github.com/vnjayasingha2004/safesound-app" }],
-  },
-  {
-    slug: "lakeside-restaurant",
-    device: "web",
-    title: "Lakeside",
-    line: "Walk into the restaurant before you book the table.",
-    type: "Restaurant ordering and reservations",
-    year: "2026",
-    role: "Interface, API and live updates, in a university group project",
-    summary:
-      "A website for Lakeside, a Sri Lankan restaurant concept by the lake in Colombo. Guests browse the menu, order takeaway or delivery, and choose their table inside a 3D dining room. Staff see bookings and orders change live.",
-    short:
-      "Ordering, delivery tracking and table booking for a Sri Lankan restaurant, with a 3D dining room you can walk into and live screens for the kitchen and riders.",
-    problem:
-      "A restaurant runs on many people seeing the same thing at once: the guest, the kitchen, the rider and the manager. A booking form and a menu page don't cover that.",
-    approach:
-      "Every order and booking is one live record. Socket.IO pushes each change to the kitchen, the rider and the guest's tracking page, and database transactions guard orders and bookings. For guests, booking a table means walking into the room and picking one.",
-    result:
-      "A complete ordering and reservations system, from the menu to the rider's map, checked by automated tests on every pull request.",
-    stack: [
-      { name: "React", group: "Frontend", note: "Guest and staff screens" },
-      { name: "TypeScript", group: "Language", note: "Client and server" },
-      { name: "three.js", group: "Frontend", note: "3D dining room" },
-      { name: "GSAP", group: "Frontend", note: "Motion" },
-      { name: "Node.js", group: "Backend", note: "API runtime" },
-      { name: "Express", group: "Backend", note: "HTTP API" },
-      { name: "Socket.IO", group: "Backend", note: "Live orders and bookings" },
-      { name: "MongoDB", group: "Database", note: "Orders, menu and tables" },
-      { name: "GitHub Actions", group: "Tooling", note: "Checks and releases" },
-    ],
-    highlights: [
-      "Takeaway and delivery ordering with live tracking",
-      "Table booking from a 3D dining room or a floor plan",
-      "Kitchen, bookings, rider and admin screens",
-      "Card payments through PayHere, with refunds",
-      "Email sign-in codes and role-based access",
-    ],
-    architecture: [
-      "The React client reaches everything through one Express API; Socket.IO carries the live updates.",
-      "MongoDB runs as a replica set so bookings and orders can use transactions.",
-      "Card details are typed on PayHere's own page and never reach the server. The kitchen only sees an online order once it is paid.",
-      "GitHub Actions lints, tests and builds the client and server on every pull request.",
-    ],
-    images: [
-      { src: "/work/lakeside-1.webp", w: 2560, h: 1440, alt: "Lakeside home page at dusk by the lake" },
-      { src: "/work/lakeside-2.webp", w: 2560, h: 1440, alt: "Lakeside booking page at the door of the 3D dining room" },
-      { src: "/work/lakeside-3.webp", w: 2560, h: 1440, alt: "Lakeside kitchen screen with sample orders" },
-    ],
-    links: [{ label: "View repository", href: "https://github.com/vnjayasingha2004/Restaurant--Ordering--System" }],
   },
 ];
 

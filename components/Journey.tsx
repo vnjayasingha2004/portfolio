@@ -16,7 +16,7 @@ const stops: { when: string; title: string; place: string; text: string; link?: 
   {
     when: "2025 to 2026",
     title: "Product projects",
-    place: "SprintFlow AI, BlindMatch PAS, LawPoint, SafeSound and Lakeside",
+    place: "Lakeside, RIDE, SprintFlow AI, BlindMatch PAS, LawPoint and SafeSound",
     text: "Web, mobile and AI-assisted products built from the database up: sign-in, roles, APIs and the interface.",
   },
   {
