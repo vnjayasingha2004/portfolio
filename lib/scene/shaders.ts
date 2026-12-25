@@ -147,11 +147,11 @@ varying vec2 vUv;varying float vFog;
 void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vFog=-mv.z;gl_Position=projectionMatrix*mv;}
 `;
 export const screenFragment = /* glsl */ `
-uniform sampler2D uA,uB;uniform float uMix,uLight;uniform vec3 uFogCol;uniform float uNear,uFar;
+uniform sampler2D uA,uB;uniform float uMix,uLight,uFilm;uniform vec3 uFogCol;uniform float uNear,uFar;
 varying vec2 vUv;varying float vFog;
 void main(){
   float m=uMix;vec2 u=vUv;vec3 c;
-  if(u.x>1.-m)c=texture2D(uB,vec2(u.x-(1.-m),u.y)).rgb;else c=texture2D(uA,vec2(u.x+m,u.y)).rgb;
+  if(u.x>1.-m){c=texture2D(uB,vec2(u.x-(1.-m),u.y)).rgb;if(uFilm>.5)c=mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}else c=texture2D(uA,vec2(u.x+m,u.y)).rgb;
   float seam=smoothstep(.012,0.,abs(u.x-(1.-m)))*step(.001,m)*step(m,.999);
   c=mix(c,vec3(1.),seam*.35)*uLight;
   c=mix(c,uFogCol,smoothstep(uNear,uFar,vFog));

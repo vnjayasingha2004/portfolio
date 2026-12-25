@@ -55,10 +55,65 @@ export type Monument = {
   height: number;
   materials: ShaderMaterial[];
   load: () => void;
+  playing: boolean;
+  play: (on: boolean) => void;
+  /** How far the film has slid in over the still, 0 to 1. Missing when the project has no film. */
+  film?: () => number;
 };
 
+const WIDTH = 1600;
+const HEIGHT = 900;
+
+/** A silent, looping recording. The still stays up until the first frame is ready, and for good if it never is. */
+function buildFilm(src: string, screen: ShaderMaterial) {
+  const video = document.createElement("video");
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.preload = "auto";
+  const phone = window.innerWidth < 760;
+  // three reads the texture size from these
+  video.width = phone ? WIDTH / 2 : WIDTH;
+  video.height = phone ? HEIGHT / 2 : HEIGHT;
+  // No colour space here: an sRGB texture sends every frame down a slow path, so the shader converts it instead
+  const tex = new Texture(video);
+  tex.minFilter = tex.magFilter = LinearFilter;
+  tex.generateMipmaps = false;
+  let shown = 0;
+  let last = 0;
+  // Upload each frame once, as the browser presents it; polling the clock shows some late and some twice
+  const onFrame = () => {
+    tex.needsUpdate = true;
+    video.requestVideoFrameCallback(onFrame);
+  };
+  const perFrame = "requestVideoFrameCallback" in video;
+  if (perFrame) video.requestVideoFrameCallback(onFrame);
+  video.addEventListener("loadeddata", () => {
+    screen.uniforms.uB.value = tex;
+    screen.uniforms.uFilm.value = 1;
+    tex.needsUpdate = true;
+    last = performance.now();
+  });
+  video.src = phone ? small(src) : src;
+  return {
+    play(on: boolean) {
+      if (on) return void video.play().catch(() => {});
+      video.pause();
+      video.currentTime = 0;
+    },
+    slide() {
+      if (!last || video.readyState < 2) return shown;
+      const now = performance.now();
+      shown = Math.min(1, shown + Math.min(now - last, 50) / 700);
+      last = now;
+      if (!perFrame) tex.needsUpdate = true;
+      return 1 - Math.pow(1 - shown, 3);
+    },
+  };
+}
+
 /** A project standing in the sea: one wide screen, or a pair of phones. */
-export function buildMonument(p: { device: "web" | "phone"; images: { src: string; w: number; h: number }[] }, aniso: number): Monument {
+export function buildMonument(p: { device: "web" | "phone"; film?: string; images: { src: string; w: number; h: number }[] }, aniso: number): Monument {
   const group = new Group();
   const body = new MeshStandardMaterial({ color: "#14191c", roughness: 0.32, metalness: 0.55 });
   const blank = new Texture();
@@ -70,6 +125,7 @@ export function buildMonument(p: { device: "web" | "phone"; images: { src: strin
         uA: { value: blank },
         uB: { value: blank },
         uMix: { value: 0 },
+        uFilm: { value: 0 },
         uLight: { value: 1 },
         uFogCol: { value: new Color() },
         uNear: { value: 60 },
@@ -109,11 +165,15 @@ export function buildMonument(p: { device: "web" | "phone"; images: { src: strin
     });
   }
 
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+  const still = !p.film || nav.connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let film: ReturnType<typeof buildFilm> | undefined;
   let started = false;
   const load = () => {
     if (started) return;
     started = true;
-    p.images.slice(0, 2).forEach(async (img, i) => {
+    if (!still) film = buildFilm(p.film!, materials[0]);
+    p.images.slice(0, still ? 2 : 1).forEach(async (img, i) => {
       // Decoded off the main thread, so a large screenshot doesn't interrupt the scroll
       const file = await fetch(window.innerWidth < 760 ? small(img.src) : img.src);
       const tex = new Texture(await createImageBitmap(await file.blob(), { imageOrientation: "flipY" }));
@@ -127,5 +187,18 @@ export function buildMonument(p: { device: "web" | "phone"; images: { src: strin
       else materials[0].uniforms[i ? "uB" : "uA"].value = tex;
     });
   };
-  return { group, width, height, materials, load };
+  const monument: Monument = {
+    group,
+    width,
+    height,
+    materials,
+    load,
+    playing: false,
+    play(on) {
+      monument.playing = on;
+      film?.play(on);
+    },
+    film: still ? undefined : () => film?.slide() ?? 0,
+  };
+  return monument;
 }

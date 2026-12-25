@@ -56,6 +56,8 @@ export class World {
   private front = new THREE.DirectionalLight("#fff", 1);
   private hemi = new THREE.HemisphereLight("#fff", "#244", 1);
   private monuments: Monument[];
+  /** How far down the coast the last project stands. Everything after it is placed from here. */
+  private coastEnd = 0;
   private letters: THREE.Object3D[] = [];
   private letterHome: number[] = [];
   private lands: THREE.Object3D[] = [];
@@ -190,6 +192,7 @@ export class World {
     this.scene.add(this.boat, this.turtle);
 
     const aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    this.coastEnd = placeZ(projects.length - 1);
     this.monuments = projects.map((p, n) => {
       const m = buildMonument(p, aniso);
       m.group.position.set(sideOf(n) * (m.width / 2 + 2.8), 0, placeZ(n));
@@ -234,12 +237,13 @@ export class World {
       if (m.isMesh && o.name.startsWith("lantern")) m.material = new THREE.MeshBasicMaterial({ color: "#ffd9a0" });
     });
 
+    const end = this.coastEnd;
     const spots: [number, number, number, number][] = [
       [78, -96, 1, 0.1],
       [-150, -330, 1.7, 2.6],
       [150, -520, 1.8, 0.4],
-      [-46, -802, 0.9, 2.9],
-      [120, -880, 1.6, 0.2],
+      [-46, end - 224, 0.9, 2.9],
+      [120, end - 302, 1.6, 0.2],
     ];
     for (const [x, z, s, r] of spots) {
       const land = headland.clone();
@@ -337,10 +341,10 @@ export class World {
       const hy = lerp(lerp(p ? 0.87 : 0.78, p ? 0.92 : 0.8, this.wIndex), p ? 0.9 : 0.9, this.wCase);
       return { x: 0, y: EYE, z: placeZ(n) + d, sx: at - natural, hy };
     }
-    const end = placeZ(this.monuments.length - 1) + 26;
+    const end = this.coastEnd + 26;
     if (i === DIVE) return { x: 0, y: -8, z: end, sx: 0, hy: 0.5 };
     if (i === DIVE + 1) return { x: 0, y: -27, z: end - 4, sx: 0, hy: 0.5 };
-    return { x: 0, y: 1.6, z: -720, sx: 0, hy: p ? 0.9 : 0.84 };
+    return { x: 0, y: 1.6, z: this.coastEnd - 142, sx: 0, hy: p ? 0.9 : 0.84 };
   }
 
   private boatGoal() {
@@ -354,8 +358,8 @@ export class World {
       const side = p ? 0.42 : sideOf(n);
       return { x: -side * (p ? 5 : 7.5) * (1 - this.wCase * 0.1), z: placeZ(n) + (p ? 9 : 2), s: p ? 0.6 : 0.5, h: side * 0.75 };
     }
-    if (i < LAST) return { x: 0, z: placeZ(this.monuments.length - 1) - 70, s: 0.6, h: 0 };
-    return { x: p ? 1 : 1.2, z: p ? -756 : -748, s: 0.8, h: -0.8 };
+    if (i < LAST) return { x: 0, z: this.coastEnd - 70, s: 0.6, h: 0 };
+    return { x: p ? 1 : 1.2, z: this.coastEnd - (p ? 178 : 170), s: 0.8, h: -0.8 };
   }
 
   frame(dt: number) {
@@ -512,8 +516,10 @@ export class World {
     this.monuments.forEach((m, n) => {
       const c = n + FIRST;
       const near = t > c - 0.8 && t < c + 0.75;
-      m.group.visible = near;
       if (t > c - 1.7 && t < c + 1.7) m.load();
+      m.group.visible = near;
+      const facing = near && t > c - 0.35 && !this.calm;
+      if (facing !== m.playing) m.play(facing);
       if (!near) return;
       const rise = still ? 1 : smoothstep(t, c - 0.66, c - 0.08);
       const eased = 1 - Math.pow(1 - rise, 2.2);
@@ -527,7 +533,7 @@ export class World {
         this.splashAt = time + 0.12;
         this.ripple(m.group.position.x + (Math.random() - 0.5) * m.width, m.group.position.z + 0.8, 1.1);
       }
-      const swap = m.materials.length > 1 ? 0 : THREE.MathUtils.smootherstep(h, 0.42, 0.72) * (1 - this.wCase);
+      const swap = m.film ? m.film() : m.materials.length > 1 ? 0 : THREE.MathUtils.smootherstep(h, 0.42, 0.72) * (1 - this.wCase);
       for (const mat of m.materials) {
         mat.uniforms.uMix.value = swap;
         mat.uniforms.uFogCol.value = this.fog.color;
