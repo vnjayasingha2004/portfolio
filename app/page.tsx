@@ -1,96 +1,88 @@
-import { ContactFooter } from "@/components/ContactFooter";
-import { CvButton } from "@/components/CvButton";
-import { HeroScene } from "@/components/HeroScene";
+import { Button } from "@/components/Button";
+import { Contact } from "@/components/Contact";
 import { Journey } from "@/components/Journey";
-import { KineticName } from "@/components/KineticName";
-import { LocalTime } from "@/components/LocalTime";
-import { MaskText } from "@/components/MaskText";
-import { OpeningScene } from "@/components/OpeningScene";
-import { RevealStatement } from "@/components/RevealStatement";
-import { RotatingWord } from "@/components/RotatingWord";
-import { ScrollCue } from "@/components/ScrollCue";
-import { StackMap } from "@/components/StackMap";
-import { WalkThrough } from "@/components/WalkThrough";
-import { WorkButton } from "@/components/WorkButton";
+import { Skills } from "@/components/Skills";
+import { Split } from "@/components/Split";
 import { profile } from "@/lib/profile";
 import { projects } from "@/lib/projects";
-
-const facts = [
-  { label: "Studying", value: "BSc (Hons) Computer Science, NSBM Green University (University of Plymouth)" },
-  { label: "Based in", value: profile.location },
-  { label: "Builds", value: "Web apps, mobile apps, desktop software" },
-  { label: "Looking for", value: "Internships and junior developer roles" },
-];
+import { DIVE, inkAt } from "@/lib/scene/day";
 
 export default function Home() {
   return (
     <main id="main">
-      <OpeningScene />
-
-      <HeroScene>
-        <div className="hero-center">
-          <div className="hero-title">
-            <KineticName lines={["Vinira", "Jayasingha"]} className="hero-name" waitForIntro />
-            <div className="mascot-spot" data-mascot-spot aria-hidden="true" />
-          </div>
-          <p className="hero-role">
-            I build <RotatingWord words={["full-stack web apps", "mobile apps", "desktop software", "AI-powered tools"]} />
-          </p>
-          <p className="hero-lede">
-            A Computer Science undergraduate in Sri Lanka, shipping real products, from an AI planning workspace to a
-            point-of-sale system running in a hardware shop.
-          </p>
-          <div className="hero-actions">
-            <CvButton />
-            <WorkButton />
+      <section className="opening ink-dark" data-ch={0} data-ink="dark">
+        <div className="pin">
+          <div className="opening-copy" data-copy="opening">
+            <h1 className="display">
+              {/* The sea spells the name; this is for screen readers, search and browsers without WebGL */}
+              <span className="name">Vinira Jayasingha, </span>Computer Science undergraduate in Sri Lanka.
+            </h1>
+            <p className="lede">
+              I work across all of it: websites, mobile and desktop apps, backends, databases, AI and data research.
+              Open to internships and junior developer roles.
+            </p>
+            <div className="actions">
+              <Button href="#work">See the work</Button>
+              <Button href={profile.cv} download="Vinira-Jayasingha-CV.pdf" quiet>
+                Download CV
+              </Button>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div className="hero-bottom">
-          <p className="hero-status">
-            <span className="status-dot" aria-hidden="true" />
-            Available for work
-          </p>
-          <ScrollCue target="#work" />
-          <p className="hero-where">
-            Tangalle, Sri Lanka <LocalTime />
+      <section className="statement ink-dark" data-ch={1} data-ink="dark" aria-label="About">
+        <div className="pin">
+          <p data-words>
+            <Split text="I care about the part of software people actually touch. I take a product from a rough idea to something that runs, and I stay for the small details that make it feel finished." />
           </p>
         </div>
-      </HeroScene>
+      </section>
 
-
-
-      <WalkThrough projects={projects} />
-
-      <section className="section about" id="about" data-theme="space" data-bot-say="Now, a little about Vinira.">
-        <div className="shell about-grid">
-          <MaskText className="section-label">About</MaskText>
-          <div>
-            <RevealStatement text="I care about the part of software people actually touch. I take a product from a rough idea to something that runs: the data model, the auth rules, the screens and the small details that make it feel finished. I've built for students, lawyers, shop owners and anyone who needs help fast." />
-            <dl className="facts">
-              {facts.map((fact) => (
-                <div key={fact.label}>
-                  <dt>{fact.label}</dt>
-                  <dd>{fact.value}</dd>
+      <div id="work">
+        {projects.map((p, i) => (
+          <section
+            key={p.slug}
+            className={`project ${i % 2 ? "text-right" : "text-left"} ink-${inkAt(i + 2)}`}
+            data-ch={i + 2}
+            data-ink={inkAt(i + 2)}
+          >
+            <div className="pin">
+              <div className="project-copy" data-copy>
+                <h2 className="display">{p.title}</h2>
+                <p className="project-line">{p.line}</p>
+                <p className="project-short">{p.short}</p>
+                <div className="actions">
+                  <Button href={`/projects/${p.slug}`} label={`Read the ${p.title} ${p.ongoing ? "research" : "case study"}`}>
+                    {p.ongoing ? "Read about the research" : "Read the case study"}
+                  </Button>
                 </div>
-              ))}
-            </dl>
-          </div>
-        </div>
+              </div>
+            </div>
+          </section>
+        ))}
+      </div>
 
+      <section className="under ink-light" id="journey" data-ch={DIVE} data-ink="light">
+        <div className="under-head">
+          <h2 className="display" data-reveal="words">
+            <Split text="Below the surface" />
+          </h2>
+          <p className="lede" data-reveal="blur">
+            Study, client work and the products along the way. The deeper you go, the further back.
+          </p>
+        </div>
         <Journey />
       </section>
 
-      <section className="section stack" id="stack" data-theme="space" data-bot-say="His toolbox. Pick a tool to see where he used it.">
-        <div className="shell">
-          <div className="section-head">
-            <MaskText className="section-title">Skills</MaskText>
-          </div>
-          <StackMap projects={projects} />
-        </div>
+      <section className="toolbox ink-light" id="skills" data-ch={DIVE + 1} data-ink="light">
+        <h2 className="display" data-reveal="words">
+          <Split text="What I build with" />
+        </h2>
+        <Skills />
       </section>
 
-      <ContactFooter />
+      <Contact heading="Have something worth building?" atSea />
     </main>
   );
 }

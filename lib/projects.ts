@@ -1,37 +1,16 @@
-export type StackGroup =
-  | "Frontend"
-  | "Backend"
-  | "Database"
-  | "Mobile"
-  | "Desktop"
-  | "AI"
-  | "Security"
-  | "Tooling"
-  | "Language";
+export type StackGroup = "Frontend" | "Backend" | "Database" | "Mobile" | "Desktop" | "AI" | "Security" | "Tooling" | "Language";
 
-export type StackItem = {
-  name: string;
-  group: StackGroup;
-  note?: string;
-};
-
-export type ProjectLink = {
-  label: string;
-  href: string;
-};
-
-export type ProjectImage = {
-  src: string;
-  alt: string;
-};
+export type StackItem = { name: string; group: StackGroup; note?: string };
+export type ProjectLink = { label: string; href: string };
+export type ProjectImage = { src: string; w: number; h: number; alt: string };
 
 export type Project = {
   slug: string;
   title: string;
-  eyebrow: string;
+  /** One sentence for the homepage */
+  line: string;
   type: string;
   year: string;
-  status: string;
   role: string;
   summary: string;
   short: string;
@@ -42,23 +21,76 @@ export type Project = {
   highlights: string[];
   architecture: string[];
   images: ProjectImage[];
-  /** What the guide says when it reaches this project in the walk-through */
-  guide: string;
-  /** "web" for wide desktop screenshots, "phone" for tall mobile screenshots */
+  /** "web" for wide screenshots, "phone" for a pair of tall ones */
   device: "web" | "phone";
   links: ProjectLink[];
+  /** Still being worked on: no results or public code yet */
+  ongoing?: boolean;
 };
 
+/** The lighter copy of a screenshot, for small screens. */
+export const small = (src: string) => src.replace(".webp", "-m.webp");
+
+/** In the order the boat reaches them, from morning to sunset. */
 export const projects: Project[] = [
   {
+    slug: "medfind",
+    device: "web",
+    ongoing: true,
+    title: "MedFind",
+    line: "Research in progress: can a stock warning know when not to trust itself?",
+    type: "Final-year research project",
+    year: "2026 to 2027, ongoing",
+    role: "Everything: research, product design, engineering",
+    summary:
+      "A medicine ordering platform for Sri Lanka, and a study behind it. Someone searches for a medicine and sees which pharmacies have it and how fresh that news is. The research asks what to do when the stock record itself is wrong.",
+    short:
+      "My final-year project: a medicine ordering platform for Sri Lanka, and a study of when pharmacy stock records can be believed.",
+    problem:
+      "People go from pharmacy to pharmacy looking for one medicine. An online stock list only helps if it is right, and stock records are often late, missing or wrong. A warning built on a bad record sounds just as sure as a good one.",
+    approach:
+      "The system gives one of three answers: a warning, an OK, or check the shelf because the record can't be trusted. I train and compare models on real, public stock records from about 1,400 clinics in Sierra Leone, always against simple rules, and always testing on months the model hasn't seen. The platform is built alongside, so the answer has somewhere to live.",
+    result:
+      "Still in progress. A first study on made-up data is finished, and the study on real clinic records is under way. The final test is written and stays sealed until the method is fixed, so there are no results to show here yet. The project finishes in 2027.",
+    stack: [
+      { name: "Python", group: "Language", note: "Research code" },
+      { name: "pandas", group: "AI", note: "Cleaning stock records" },
+      { name: "scikit-learn", group: "AI", note: "Models and comparisons" },
+      { name: "Jupyter", group: "AI", note: "Research notebooks" },
+      { name: "TypeScript", group: "Language", note: "Every app and service" },
+      { name: "Next.js 16", group: "Frontend", note: "Customer site and pharmacy workspace" },
+      { name: "React", group: "Frontend", note: "Interfaces" },
+      { name: "Fastify", group: "Backend", note: "APIs" },
+      { name: "PostgreSQL", group: "Database", note: "Stock, orders, row-level security" },
+      { name: "Electron", group: "Desktop", note: "Windows till" },
+    ],
+    highlights: [
+      "Medicine search that says how fresh each pharmacy's stock news is",
+      "Ordering for pickup or delivery, with prescriptions checked by a pharmacist",
+      "A pharmacy workspace for batches, expiry dates, sales, returns and staff",
+      "A Windows till for the shop counter",
+      "A stock warning that can answer: check the shelf first",
+    ],
+    architecture: [
+      "The customer site, the pharmacy workspace and the till share one set of rules for money, stock and validation.",
+      "Stock only changes through receipts, sales, returns and recorded adjustments, so every number has a history.",
+      "PostgreSQL row-level security keeps each pharmacy's data to itself, inside the database.",
+      "The research data is split by time: models learn from earlier months and are judged on later ones.",
+    ],
+    images: [
+      { src: "/work/medfind-1.webp", w: 2560, h: 1440, alt: "MedFind home page with a medicine search" },
+      { src: "/work/medfind-2.webp", w: 2560, h: 1440, alt: "MedFind list of pharmacies with confirmed and reported stock, shown with test data" },
+      { src: "/work/medfind-3.webp", w: 2560, h: 1440, alt: "MedFind medicines page, shown with test data" },
+    ],
+    links: [],
+  },
+  {
     slug: "sprintflow-ai",
-    guide: "This is SprintFlow AI. It turns a messy idea into a full project plan.",
     device: "web",
     title: "SprintFlow AI",
-    eyebrow: "AI-powered planning SaaS",
+    line: "Describe a project, get a plan you can work from.",
     type: "Full-stack SaaS",
     year: "2026",
-    status: "Public repository",
     role: "Product engineering, auth, AI workflow, UI system",
     summary:
       "A modern SaaS-style planning platform that turns prompts, files, and saved documents into structured projects, tasks, and detail pages with AI assistance.",
@@ -94,28 +126,21 @@ export const projects: Project[] = [
       "The UI is intentionally SaaS-like: simple navigation, fast scanning, and strong empty states.",
     ],
     images: [
-  {
-    src: "/projects/sprintflow-dashboard.png",
-    alt: "SprintFlow AI dashboard",
-  },
-  {
-    src: "/projects/sprintflow-board.png",
-    alt: "SprintFlow AI project board",
-  },
-],
+      { src: "/work/sprintflow-1.webp", w: 2512, h: 1292, alt: "SprintFlow AI dashboard with workspace progress and task counts" },
+      { src: "/work/sprintflow-2.webp", w: 2495, h: 1281, alt: "SprintFlow AI project board" },
+    ],
     links: [
+      { label: "Open the app", href: "https://sprintflow-ai-rho.vercel.app" },
       { label: "View repository", href: "https://github.com/vnjayasingha2004/sprintflow-ai" },
     ],
   },
   {
     slug: "blindmatch-pas",
-    guide: "BlindMatch PAS runs blind project approvals for students and supervisors.",
     device: "web",
     title: "BlindMatch PAS",
-    eyebrow: "Role-based academic workflow platform",
+    line: "Project approvals where nobody sees a name too early.",
     type: "Enterprise-style web platform",
     year: "2025",
-    status: "Public repository",
     role: "Backend, role workflows, secure proposal management",
     summary:
       "A project approval system for students, supervisors, module leaders, and admins with blind proposal submission, dashboards, validation, and secure review workflows.",
@@ -149,136 +174,25 @@ export const projects: Project[] = [
       "Dashboards surface only the actions relevant to each role.",
     ],
     images: [
-      { src: "/projects/BlindMatch-sup.png", alt: "BlindMatch PAS Supervisor Dashboard mockup" },
-      { src: "/projects/BlindMatch-stu.png", alt: "BlindMatch PAS Student Dashboard mockup" },
+      { src: "/work/blindmatch-1.webp", w: 2509, h: 1284, alt: "BlindMatch PAS supervisor dashboard with the anonymous review queue" },
+      { src: "/work/blindmatch-2.webp", w: 2502, h: 1228, alt: "BlindMatch PAS student dashboard" },
     ],
     links: [
       { label: "View repository", href: "https://github.com/vnjayasingha2004/BlindMatchPAS" },
     ],
   },
   {
-    slug: "lawpoint",
-    guide: "LawPoint helps people find a verified lawyer and book an appointment.",
-    device: "phone",
-    title: "LawPoint",
-    eyebrow: "Legal services mobile platform",
-    type: "Mobile product",
-    year: "2025",
-    status: "Public repository",
-    role: "Mobile app engineering, secure flows, product UX",
-    summary:
-      "A legal-tech mobile platform for verified lawyers, appointment booking, secure messaging, notifications, and case-related document handling.",
-    short:
-      "A lawyer discovery and appointment booking mobile app with secure client-lawyer communication.",
-    problem:
-      "Legal help can feel hard to access because people need trust, availability, clear communication, and document handling in one place.",
-    approach:
-      "I treated LawPoint like a service marketplace with trust at the center: verified profiles, appointment flow, messaging, notifications, and document support.",
-    result:
-      "A mobile-first product that communicates how I think through real service workflows, not only screens.",
-    stack: [
-      { name: "Flutter", group: "Mobile", note: "Cross-platform app" },
-      { name: "Dart", group: "Language", note: "Mobile logic" },
-      { name: "Firebase Auth", group: "Security", note: "User accounts" },
-      { name: "Firestore", group: "Database", note: "Realtime data" },
-      { name: "Cloud Storage", group: "Backend", note: "Documents" },
-      { name: "Push Notifications", group: "Mobile", note: "Case updates" },
-    ],
-    highlights: [
-      "Verified lawyer profiles and discovery flow",
-      "Appointment booking and status updates",
-      "Secure client-lawyer messaging",
-      "Document handling for case-related files",
-      "Mobile-first product structure",
-    ],
-    architecture: [
-      "User trust is designed into the profile, booking, and communication flow.",
-      "Firebase services keep authentication, realtime data, and documents connected.",
-      "The mobile UI prioritizes quick decisions and simple status visibility.",
-      "Notification moments are treated as part of the product experience.",
-    ],
-   images: [
-  {
-    src: "/projects/lawpoint-home.png",
-    alt: "LawPoint home screen",
-  },
-  {
-    src: "/projects/lawpoint-booking.png",
-    alt: "LawPoint appointment booking screen",
-  },
-],
-    links: [
-      { label: "View repository", href: "https://github.com/vnjayasingha2004/Lawpoint_App" },
-    ],
-  },
-  {
-    slug: "safesound",
-    guide: "SafeSound is a safety app. He kept it calm and fast for stressful moments.",
-    device: "phone",
-    title: "SafeSound",
-    eyebrow: "Safety-focused mobile experience",
-    type: "Mobile app",
-    year: "2025",
-    status: "Public repository",
-    role: "Mobile development, emergency UX, location-aware flows",
-    summary:
-      "A personal safety mobile app concept focused on emergency actions, trusted contacts, alerts, and fast access to safety features.",
-    short:
-      "A safety mobile app that makes emergency actions and trusted contact flows easier to access.",
-    problem:
-      "Safety apps need to be fast, calm, and reliable. In stressful moments, the interface must reduce friction rather than add decisions.",
-    approach:
-      "I focused the experience around visible emergency actions, trusted contacts, simple states, and location-aware support so the user never has to search deeply.",
-    result:
-      "A mobile project that shows UX sensitivity, real-time thinking, and practical feature planning for safety-critical scenarios.",
-    stack: [
-      { name: "Flutter", group: "Mobile", note: "Cross-platform app" },
-      { name: "Dart", group: "Language", note: "App logic" },
-      { name: "Firebase", group: "Backend", note: "Realtime services" },
-      { name: "Maps", group: "Mobile", note: "Location context" },
-      { name: "Notifications", group: "Mobile", note: "Emergency updates" },
-      { name: "Auth Rules", group: "Security", note: "User protection" },
-    ],
-    highlights: [
-      "Emergency-focused mobile interface",
-      "Trusted contacts and alert flows",
-      "Location-aware product thinking",
-      "Fast access interaction design",
-    ],
-    architecture: [
-      "The emergency action sits at the center of the product hierarchy.",
-      "Contacts, alerts, and location are modeled as connected safety signals.",
-      "The interface keeps visual noise low for stressful-use scenarios.",
-      "Firebase-style services support auth, alerts, and realtime state.",
-    ],
-    images: [
-  {
-    src: "/projects/safesound-dashboard.png",
-    alt: "SafeSound dashboard",
-  },
-  {
-    src: "/projects/safesound-meter.png",
-    alt: "SafeSound safety meter",
-  },
-],
-    links: [
-      { label: "View repository", href: "https://github.com/vnjayasingha2004/safesound-app" },
-    ],
-  },
-  {
     slug: "offline-hardware-pos",
-    guide: "This one runs in a real hardware shop, even when the internet is down!",
     device: "web",
-    title: "Offline Hardware POS + Inventory System",
-    eyebrow: "Desktop app built for a real business",
+    title: "Hardware POS",
+    line: "A till that keeps selling when the internet is down.",
     type: "Desktop product",
     year: "2025",
-    status: "Private client project",
     role: "Desktop engineering, inventory workflow, offline-first architecture",
     summary:
       "An offline desktop POS system designed for a hardware business with billing, local inventory management, barcode checkout, and receipt printing.",
     short:
-      "A real business desktop POS with billing, stock tracking, barcode checkout, and receipt printing.",
+      "A desktop point of sale I built and sold to Sumith Hardware: barcode billing, stock, receipts and the cash drawer, all stored locally.",
     problem:
       "The business needed a practical system that could run locally, continue working offline, and support everyday checkout and stock management without complexity.",
     approach:
@@ -308,28 +222,154 @@ export const projects: Project[] = [
       "The project is presented as a private client build rather than a public repository.",
     ],
     images: [
-      { src: "/projects/pos-billing.png", alt: "Offline Hardware POS billing mockup" },
-      { src: "/projects/pos-dashbaord.png", alt: "Offline Hardware POS dashboard mockup" },
+      { src: "/work/pos-1.webp", w: 2560, h: 1352, alt: "POS checkout with a barcode field, cart and totals" },
+      { src: "/work/pos-2.webp", w: 2560, h: 1354, alt: "POS dashboard" },
     ],
     links: [],
   },
+  {
+    slug: "lawpoint",
+    device: "phone",
+    title: "LawPoint",
+    line: "Find a lawyer, book them, keep the case in one place.",
+    type: "Mobile app",
+    year: "2025",
+    role: "Mobile app, API and database",
+    summary:
+      "A legal-services mobile platform for finding a lawyer, booking an appointment, following a case and sharing documents, with legal guidance in more than one language.",
+    short:
+      "A Flutter app and Express API for lawyer discovery, bookings, encrypted messaging and a legal document locker.",
+    problem:
+      "Legal help can feel hard to access because people need trust, availability, clear communication, and document handling in one place.",
+    approach:
+      "I treated LawPoint like a service marketplace with trust at the center: an admin checks each lawyer before clients see them, sign-in uses verification and reset codes, and messages are encrypted.",
+    result:
+      "A working client and lawyer app on its own API and PostgreSQL database, covering the path from first search to a tracked case.",
+    stack: [
+      { name: "Flutter", group: "Mobile", note: "Cross-platform app" },
+      { name: "Dart", group: "Language", note: "Mobile logic" },
+      { name: "Node.js", group: "Backend", note: "API runtime" },
+      { name: "Express", group: "Backend", note: "HTTP API" },
+      { name: "PostgreSQL", group: "Database", note: "Accounts, bookings and cases" },
+    ],
+    highlights: [
+      "Lawyer discovery and appointment booking",
+      "Case tracking and document sharing in a legal locker",
+      "Encrypted client and lawyer messaging",
+      "Verification and password reset codes",
+      "Admin workflow for verifying lawyers",
+    ],
+    architecture: [
+      "A Flutter client talks to an Express API; PostgreSQL holds the records.",
+      "Clients and lawyers have separate accounts and see different actions.",
+      "Lawyers go through an admin verification step.",
+      "A knowledge hub carries multilingual legal guidance alongside the booking flow.",
+    ],
+    images: [
+      { src: "/work/lawpoint-1.webp", w: 1280, h: 2856, alt: "LawPoint home screen" },
+      { src: "/work/lawpoint-2.webp", w: 1280, h: 2856, alt: "LawPoint appointment booking screen" },
+    ],
+    links: [{ label: "View repository", href: "https://github.com/vnjayasingha2004/Lawpoint_App" }],
+  },
+  {
+    slug: "safesound",
+    device: "phone",
+    title: "SafeSound",
+    line: "Your phone, listening out for your hearing.",
+    type: "Mobile app",
+    year: "2025",
+    role: "Mobile app and on-device sound detection",
+    summary:
+      "A real-time noise-monitoring app that estimates unsafe exposure levels and gives practical hearing-safety guidance.",
+    short:
+      "A Flutter app that measures the noise around you, recognises the kind of place you're in and tells you when it's time to step away.",
+    problem:
+      "Loud places do their damage quietly. Most people have no idea how loud a room is, or how long they can safely stay in it.",
+    approach:
+      "The live monitor puts one number first, then answers the next questions: how risky is this, how long is safe, and what should I do. Sound-scene detection runs on the phone itself.",
+    result:
+      "A mobile app that turns a microphone reading into advice, with history and trends for looking back.",
+    stack: [
+      { name: "Flutter", group: "Mobile", note: "Cross-platform app" },
+      { name: "Dart", group: "Language", note: "App logic" },
+      { name: "TensorFlow Lite", group: "AI", note: "Sound-scene detection on the phone" },
+      { name: "Google Maps", group: "Mobile", note: "Location tagging" },
+    ],
+    highlights: [
+      "Live decibel reading with an exposure estimate",
+      "Sound-scene detection",
+      "Session history and trend dashboards",
+      "CSV export and location tagging",
+      "Personal threshold settings",
+    ],
+    architecture: [
+      "Microphone readings feed the live monitor and the exposure score.",
+      "A TensorFlow Lite model classifies the sound scene on the device.",
+      "Local notifications warn when exposure gets too high.",
+      "Sessions can be exported as CSV and shared.",
+    ],
+    images: [
+      { src: "/work/safesound-1.webp", w: 1280, h: 2856, alt: "SafeSound live monitor reading 72 decibels" },
+      { src: "/work/safesound-2.webp", w: 1280, h: 2856, alt: "SafeSound dashboard" },
+    ],
+    links: [{ label: "View repository", href: "https://github.com/vnjayasingha2004/safesound-app" }],
+  },
+  {
+    slug: "lakeside-restaurant",
+    device: "web",
+    title: "Lakeside",
+    line: "Walk into the restaurant before you book the table.",
+    type: "Restaurant ordering and reservations",
+    year: "2026",
+    role: "Interface, API and live updates, in a university group project",
+    summary:
+      "A website for Lakeside, a Sri Lankan restaurant concept by the lake in Colombo. Guests browse the menu, order takeaway or delivery, and choose their table inside a 3D dining room. Staff see bookings and orders change live.",
+    short:
+      "Ordering, delivery tracking and table booking for a Sri Lankan restaurant, with a 3D dining room you can walk into and live screens for the kitchen and riders.",
+    problem:
+      "A restaurant runs on many people seeing the same thing at once: the guest, the kitchen, the rider and the manager. A booking form and a menu page don't cover that.",
+    approach:
+      "Every order and booking is one live record. Socket.IO pushes each change to the kitchen, the rider and the guest's tracking page, and database transactions guard orders and bookings. For guests, booking a table means walking into the room and picking one.",
+    result:
+      "A complete ordering and reservations system, from the menu to the rider's map, checked by automated tests on every pull request.",
+    stack: [
+      { name: "React", group: "Frontend", note: "Guest and staff screens" },
+      { name: "TypeScript", group: "Language", note: "Client and server" },
+      { name: "three.js", group: "Frontend", note: "3D dining room" },
+      { name: "GSAP", group: "Frontend", note: "Motion" },
+      { name: "Node.js", group: "Backend", note: "API runtime" },
+      { name: "Express", group: "Backend", note: "HTTP API" },
+      { name: "Socket.IO", group: "Backend", note: "Live orders and bookings" },
+      { name: "MongoDB", group: "Database", note: "Orders, menu and tables" },
+      { name: "GitHub Actions", group: "Tooling", note: "Checks and releases" },
+    ],
+    highlights: [
+      "Takeaway and delivery ordering with live tracking",
+      "Table booking from a 3D dining room or a floor plan",
+      "Kitchen, bookings, rider and admin screens",
+      "Card payments through PayHere, with refunds",
+      "Email sign-in codes and role-based access",
+    ],
+    architecture: [
+      "The React client reaches everything through one Express API; Socket.IO carries the live updates.",
+      "MongoDB runs as a replica set so bookings and orders can use transactions.",
+      "Card details are typed on PayHere's own page and never reach the server. The kitchen only sees an online order once it is paid.",
+      "GitHub Actions lints, tests and builds the client and server on every pull request.",
+    ],
+    images: [
+      { src: "/work/lakeside-1.webp", w: 2560, h: 1440, alt: "Lakeside home page at dusk by the lake" },
+      { src: "/work/lakeside-2.webp", w: 2560, h: 1440, alt: "Lakeside booking page at the door of the 3D dining room" },
+      { src: "/work/lakeside-3.webp", w: 2560, h: 1440, alt: "Lakeside kitchen screen with sample orders" },
+    ],
+    links: [{ label: "View repository", href: "https://github.com/vnjayasingha2004/Restaurant--Ordering--System" }],
+  },
 ];
 
-const allStack = new Map<string, StackItem>();
-projects.forEach((project) => {
-  project.stack.forEach((item) => {
-    if (!allStack.has(item.name)) allStack.set(item.name, item);
-  });
-});
+/** Chapter of the day (see lib/scene/day.ts) where a project stands. */
+export const chapterOf = (slug: string) => projects.findIndex((p) => p.slug === slug) + 2;
 
-export const globalStack: StackItem[] = Array.from(allStack.values());
-
-export function getProject(slug: string) {
-  return projects.find((project) => project.slug === slug);
-}
+export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
 
 export function getNextProject(slug: string) {
-  const index = projects.findIndex((project) => project.slug === slug);
-  if (index === -1) return projects[0];
-  return projects[(index + 1) % projects.length];
+  return projects[(projects.findIndex((p) => p.slug === slug) + 1) % projects.length];
 }

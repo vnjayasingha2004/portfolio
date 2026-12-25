@@ -30,8 +30,8 @@ export function ContactForm() {
   };
 
   return (
-    <form className="contact-form" onSubmit={onSubmit} noValidate>
-      <h3>Send a message</h3>
+    <form className="form" onSubmit={onSubmit} noValidate>
+      <h3>Send me a message</h3>
       <div className="field-row">
         <label>
           <span>Name</span>
@@ -60,8 +60,8 @@ export function ContactForm() {
           Your email app should open with the message ready. If it didn&apos;t, write to {profile.email}.
         </p>
       )}
-      <button type="submit" className="send-btn">
-        Open in my email app
+      <button type="submit" className="btn">
+        <span>Open in my email app</span>
       </button>
     </form>
   );

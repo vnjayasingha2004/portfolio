@@ -1,100 +1,88 @@
 "use client";
 
 import Link from "next/link";
-import { CvButton } from "./CvButton";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { profile } from "@/lib/profile";
-import { GuideToggle } from "./GuideToggle";
+import { Button } from "./Button";
 import { Logo } from "./Logo";
-import { getLenis } from "./SmoothScroll";
+import { Sound } from "./Sound";
+import { getLenis } from "./Stage";
 
 const links = [
   { href: "/#work", label: "Work" },
-  { href: "/#about", label: "About" },
-  { href: "/#stack", label: "Skills" },
+  { href: "/#journey", label: "Journey" },
+  { href: "/#skills", label: "Skills" },
   { href: "/#contact", label: "Contact" },
 ];
 
-/** Picks its colour from whichever section is under it (data-theme on sections). */
 export function Nav() {
   const pathname = usePathname();
-  const [theme, setTheme] = useState("blue");
+  const [ink, setInk] = useState("dark");
   const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
+  // Take the ink of whatever is under the bar, and step aside while reading down the page
   useEffect(() => {
-    let lastY = window.scrollY;
     let frame = 0;
-
+    let lastY = window.scrollY;
     const update = () => {
       frame = 0;
-      const probe = 28;
-      const sections = document.querySelectorAll<HTMLElement>("[data-theme]");
-      let current = "paper";
-      sections.forEach((section) => {
-        const rect = section.getBoundingClientRect();
-        if (rect.top <= probe && rect.bottom > probe) current = section.dataset.theme ?? current;
+      let next = "dark";
+      document.querySelectorAll<HTMLElement>("[data-ink]").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top <= 34 && r.bottom > 34) next = el.dataset.ink!;
       });
-      setTheme(current);
-
+      setInk(next);
       const y = window.scrollY;
-      setScrolled(y > 40);
-      setHidden(y > 240 && y > lastY + 2);
-      if (y < lastY - 2 || y <= 240) setHidden(false);
-      lastY = y;
+      if (Math.abs(y - lastY) > 4) {
+        setHidden(y > 200 && y > lastY);
+        lastY = y;
+      }
     };
-
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+    const ask = () => {
+      frame ||= requestAnimationFrame(update);
     };
-
     update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    const watch = new MutationObserver(ask);
+    watch.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-ink"] });
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(frame);
+      watch.disconnect();
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
     };
   }, [pathname]);
 
-  // On the homepage, the logo and section links scroll in place instead of navigating,
-  // because a link to the current page doesn't move the (smooth-scrolled) page.
-  const scrollTo = (e: React.MouseEvent<HTMLAnchorElement>, target: string) => {
+  const go = (e: React.MouseEvent, hash: string) => {
     if (pathname !== "/") return;
-    const el = target === "top" ? null : document.querySelector(target);
-    if (target !== "top" && !el) return;
+    const target = hash ? document.querySelector<HTMLElement>(hash) : null;
+    if (hash && !target) return;
     e.preventDefault();
     const lenis = getLenis();
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (lenis) lenis.scrollTo(target === "top" ? 0 : (el as HTMLElement), { duration: 1.4 });
-    else if (target === "top") window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-    else (el as HTMLElement).scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-    history.replaceState(null, "", target === "top" ? "/" : `/${target}`);
-    e.currentTarget.blur();
+    if (lenis) lenis.scrollTo(target ?? 0, { duration: 2.2 });
+    else window.scrollTo(0, target ? target.getBoundingClientRect().top + window.scrollY : 0);
+    history.replaceState(null, "", hash ? `/${hash}` : "/");
   };
 
   return (
-    <header className={`site-nav on-${theme}${hidden ? " is-hidden" : ""}${scrolled ? " is-scrolled" : ""}`}>
-      <Link href="/" className="nav-mark" aria-label={`${profile.name}, home`} onClick={(e) => scrollTo(e, "top")}>
+    <header className={`nav ink-${ink}${hidden ? " is-hidden" : ""}`}>
+      <Link href="/" className="nav-mark" aria-label={`${profile.name}, home`} onClick={(e) => go(e, "")}>
         <Logo />
-        <span className="nav-name">Vinira Jayasingha</span>
       </Link>
       <nav aria-label="Primary">
-        <ul>
-          {links.map((link) => (
-            <li key={link.href}>
-              <Link href={link.href} onClick={(e) => scrollTo(e, link.href.slice(1))}>
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {links.map((l) => (
+          <Link key={l.href} href={l.href} onClick={(e) => go(e, l.href.slice(1))}>
+            {l.label}
+          </Link>
+        ))}
       </nav>
       <div className="nav-end">
-        <GuideToggle className="nav-guide" />
-        <CvButton size="sm" label="CV" className="nav-cv-btn" />
+        <Sound />
+        <Button href={profile.cv} download="Vinira-Jayasingha-CV.pdf" small label="Download CV, PDF, one page">
+          CV
+        </Button>
       </div>
     </header>
   );
